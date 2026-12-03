@@ -66,6 +66,7 @@ import {
   ContactPage
 } from './pages/MultipageViews';
 import { useSectionMotionEngine } from './data/motionManifest';
+import { getCanonicalUrl, getSeoForPath } from './data/seoRoutes';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -184,68 +185,8 @@ export default function App() {
 
   // Route-aware SEO Title & Meta Description for all 27 public routes
   useEffect(() => {
-    const cleanPath = (currentPath || '/').replace(/\/+$/, '') || '/';
-    let pageTitle =
-      'AxonVortex | Digital Marketing, Websites, AI & Connected Growth Systems';
-    let metaDesc =
-      'AxonVortex helps businesses attract customers, convert leads, and streamline operations through digital marketing, websites, CRM, workflow automation, and practical AI.';
-
-    const staticSeo = {
-      '/': {
-        title:
-          'AxonVortex | Digital Marketing, Websites, AI & Connected Growth Systems',
-        desc: 'AxonVortex helps businesses attract customers, convert leads, and streamline operations through digital marketing, websites, CRM, workflow automation, and practical AI.'
-      },
-      '/solutions': {
-        title:
-          'Digital Growth Solutions | Marketing, AI, Websites, Leads & CRM | AxonVortex',
-        desc: 'Explore the 5 connected solution pillars at AxonVortex: Digital Marketing, AI & Automation, Websites & E-Commerce, Lead Generation, and Digital Transformation.'
-      },
-      '/approach': {
-        title:
-          'Our Approach | Strategy Before Technology & Practical AI | AxonVortex',
-        desc: 'How AxonVortex diagnoses growth bottlenecks and builds connected marketing, website, lead generation, and AI workflow systems around business goals.'
-      },
-      '/about': {
-        title:
-          'About AxonVortex | 5+ Years of Digital Marketing, Now Powered by AI',
-        desc: '5+ years, ₹5 Cr+ in ad spend and 50+ brands. AxonVortex combines hands-on marketing experience with AI to test faster and scale what works.'
-      },
-      '/growth-audit': {
-        title:
-          'Request a Free Digital Growth Audit | Find What Is Holding Growth Back | AxonVortex',
-        desc: 'Request a structured diagnostic review of your website, social media, paid ads, lead capture, CRM, and AI workflow opportunities.'
-      },
-      '/insights': {
-        title:
-          'Insights, Teardowns & Building in Public | Digital Growth Notes | AxonVortex',
-        desc: 'Practical guides, conversion teardowns, AI workflow frameworks, and building-in-public field notes from the AxonVortex team.'
-      },
-      '/contact': {
-        title:
-          'Contact AxonVortex | Discuss Your Digital Marketing, Website or AI Project',
-        desc: 'Tell AxonVortex about your business, current digital bottleneck, or growth goal to start a practical conversation.'
-      }
-    };
-
-    if (staticSeo[cleanPath]) {
-      pageTitle = staticSeo[cleanPath].title;
-      metaDesc = staticSeo[cleanPath].desc;
-    } else if (cleanPath.startsWith('/solutions/')) {
-      const solId = cleanPath.replace('/solutions/', '');
-      const sol = CORE_SOLUTIONS.find((s) => s.id === solId);
-      if (sol) {
-        pageTitle = `${sol.title} Solutions | ${sol.tagline} | AxonVortex`;
-        metaDesc = `${sol.headline} ${sol.subheadline}`;
-      }
-    } else if (cleanPath.startsWith('/services/')) {
-      const slug = cleanPath.replace('/services/', '');
-      const srv = SERVICES_CATALOG.find((s) => s.slug === slug);
-      if (srv) {
-        pageTitle = `${srv.title} Services | ${srv.category} | AxonVortex`;
-        metaDesc = `${srv.subheadline} ${srv.intro}`;
-      }
-    }
+    const { path: cleanPath, title: pageTitle, desc: metaDesc } =
+      getSeoForPath(currentPath);
 
     document.title = pageTitle;
     const metaEl = document.querySelector('meta[name="description"]');
@@ -269,9 +210,7 @@ export default function App() {
     updateOrCreateMeta('name', 'twitter:title', pageTitle);
     updateOrCreateMeta('name', 'twitter:description', metaDesc);
 
-    const canonicalUrl = `https://axonvortex.com${
-      cleanPath === '/' ? '/' : cleanPath
-    }`;
+    const canonicalUrl = getCanonicalUrl(cleanPath);
     let canonicalEl = document.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
       canonicalEl = document.createElement('link');
