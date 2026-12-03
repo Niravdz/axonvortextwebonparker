@@ -1,12 +1,18 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+  Options -MultiViews
 
   # Serve real files and directories (assets, icons, robots.txt, etc.) normally.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Send client-side routes back to the Vite entry point on direct load/refresh.
+  # Serve build-time SEO entry files through clean URLs such as /about and
+  # /services/meta-ads before using the client-side application fallback.
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/?$ $1.html [L]
+
+  # Keep a fallback for any route that is intentionally handled by React only.
   RewriteRule ^ index.html [L]
 </IfModule>
